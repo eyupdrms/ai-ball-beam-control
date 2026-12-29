@@ -1,6 +1,6 @@
 # R27 — AI ball-and-beam control
 
-[Türkçe](README_TR.md) · [License proposal](LICENSE_PROPOSAL.md)
+[Türkçe](README_TR.md) · [Licenses](LICENSING.md)
 
 An ESP32 controls a servo-driven beam to balance a 27 mm ball at 125 mm. A small neural network learned the commands of a predictive PID controller on a Jetson Nano. The team also tested a Sugeno fuzzy controller.
 
@@ -20,9 +20,18 @@ cd ..
 
 ## Hardware and build
 
-**Signal path**
+<img src="docs/rig.jpg" width="420" alt="R27 test rig">
 
-`VL53L0X → calibrated position → error, velocity, integral → MLP → pulse compensation → servo → beam angle → ball position`
+```mermaid
+flowchart TD
+    A[VL53L0X] -->|I2C| B[Calibrated position]
+    B --> C[Error, velocity, integral]
+    C --> D[ESP32 MLP]
+    D --> E[Pulse compensation]
+    E -->|PWM| F[Servo and beam]
+    F --> G[Ball position]
+    G --> A
+```
 
 The Jetson Nano handled pilot control and logging over serial. The field firmware uses the same model parameters in [Weights.h](firmware/ESP32_R27/Weights.h).
 
@@ -30,7 +39,7 @@ The VL53L0X measures distance along the beam over I²C. The ESP32 interpolates t
 
 For the ESP32 Dev Module, the sketch assigns SDA to GPIO 21, SCL to GPIO 22 and servo signal to GPIO 18. The servo used a separate 6 V supply. Verify common ground, sensor board voltage compatibility and mechanical travel before energizing the servo. The calibration and pulse limits are specific to this rig.
 
-Compile with Arduino CLI using the project versions.
+**The ESP32 firmware was not rebuilt for this release.** The commands below are for local builds.
 ```sh
 arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -70,3 +79,7 @@ On 27 December 2026, the local MLP ran ten trials from each nominal start (100 a
 - **Eyüp Durmuş** — control software, Jetson–ESP32 communication, training, deployment, experiments and analysis.
 - **Nevzat Caner Göksu** — mechanical design, fabrication and rig construction.
 - **Mustafa Erdinç** — hardware selection, electronics, electromechanical components and assembly.
+
+## Licenses
+
+Original source code is licensed under [MIT](LICENSE). Documentation, the photo, model parameters and experimental results are licensed under [CC BY 4.0](LICENSE-CC-BY-4.0.txt). [Scope and attribution](LICENSING.md)

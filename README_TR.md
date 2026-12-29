@@ -1,6 +1,6 @@
 # R27 — Yapay zekâ kontrollü top-kiriş sistemi
 
-[English](README.md) · [Lisans önerisi](LICENSE_PROPOSAL.md)
+[English](README.md) · [Lisanslar](LICENSING.md)
 
 ESP32, servo ile eğilen kirişte 27 mm çaplı bilyeyi 125 mm hedefinde tutmaya çalışır. Jetson Nano üzerinde eğitilen küçük bir sinir ağı, öngörülü PID denetleyicisinin komutlarını öğrendi. Ekip ayrıca Sugeno tipi bulanık denetleyiciyi sınadı.
 
@@ -20,9 +20,18 @@ cd ..
 
 ## Donanım ve derleme
 
-**Sinyal akışı**
+<img src="docs/rig.jpg" width="420" alt="R27 düzeneği">
 
-`VL53L0X → kalibre edilmiş konum → hata, hız, integral → MLP → darbe telafisi → servo → kiriş açısı → bilye konumu`
+```mermaid
+flowchart TD
+    A[VL53L0X] -->|I2C| B[Kalibre edilmiş konum]
+    B --> C[Hata, hız, integral]
+    C --> D[ESP32 MLP]
+    D --> E[Darbe telafisi]
+    E -->|PWM| F[Servo ve kiriş]
+    F --> G[Bilye konumu]
+    G --> A
+```
 
 Jetson Nano pilot koşularda seri bağlantı üzerinden kontrol ve kayıt işlemlerini yürüttü. Saha kodunda aynı model parametreleri [Weights.h](firmware/ESP32_R27/Weights.h) içinde bulunur.
 
@@ -30,7 +39,7 @@ VL53L0X, kiriş boyunca mesafeyi I²C üzerinden ölçer. ESP32, düzeneğin kal
 
 ESP32 Dev Module için kodda SDA GPIO 21, SCL GPIO 22 ve servo sinyali GPIO 18 olarak atanmıştır. Servo ayrı bir 6 V kaynaktan beslendi. Servoya enerji vermeden önce ortak toprağı, sensör kartının gerilim uyumluluğunu ve mekanik hareket sınırlarını doğrulayın. Kalibrasyon ve darbe sınırları bu düzeneğe özgüdür.
 
-Arduino CLI ile proje sürümlerini kullanarak derleyin.
+**Bu yayın için ESP32 firmware’i yeniden derlenmedi.** Aşağıdaki komutlar yerel derleme içindir.
 ```sh
 arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -70,3 +79,7 @@ Pilotların başlangıç koşulları farklıydı. Bu verilerle yöntemler arası
 - **Eyüp Durmuş** — kontrol yazılımları, Jetson–ESP32 haberleşmesi, eğitim, gömülü uygulama, deneyler ve analiz.
 - **Nevzat Caner Göksu** — mekanik tasarım, üretim ve düzeneğin kurulması.
 - **Mustafa Erdinç** — donanım, elektronik ve elektromekanik bileşen seçimi ve fiziksel montaj.
+
+## Lisanslar
+
+Özgün kaynak kodlar [MIT](LICENSE) kapsamındadır. Dokümantasyon, fotoğraf, model parametreleri ve deney sonuçları [CC BY 4.0](LICENSE-CC-BY-4.0.txt) kapsamındadır. [Kapsam ve atıf](LICENSING.md)
